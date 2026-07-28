@@ -1,0 +1,11 @@
+<mat-toolbar color="primary">
+  <span class="title">{{ title }}</span>
+  <span class="spacer"></span>
+  <button mat-button (click)="navigate('/models')">Models</button>
+  <button mat-button (click)="navigate('/deployments')">Deployments</button>
+  <button mat-button (click)="navigate('/monitoring')">Monitoring</button>
+</mat-toolbar>
+
+<div class="container">
+  <router-outlet></router-outlet>
+</div>

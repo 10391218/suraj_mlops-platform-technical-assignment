@@ -1,0 +1,58 @@
+<div class="create-model">
+  <div class="header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>Create New Model</h1>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div *ngIf="error" class="error-banner">
+        <mat-icon>error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field>
+          <mat-label>Model ID</mat-label>
+          <input matInput formControlName="id" placeholder="e.g., pump-failure-predictor">
+          <mat-error *ngIf="form.get('id')?.hasError('required')">Model ID is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Model Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g., Pump Failure Predictor">
+          <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Owner</mat-label>
+          <input matInput formControlName="owner" placeholder="e.g., Reliability AI Team">
+          <mat-error *ngIf="form.get('owner')?.hasError('required')">Owner is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Framework</mat-label>
+          <mat-select formControlName="framework">
+            <mat-option *ngFor="let fw of frameworks" [value]="fw">{{ fw }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" placeholder="Optional description" rows="4"></textarea>
+        </mat-form-field>
+
+        <div class="button-group">
+          <button mat-raised-button color="primary" type="submit" [disabled]="submitting || form.invalid">
+            <mat-icon *ngIf="!submitting">check</mat-icon>
+            <mat-spinner *ngIf="submitting" diameter="20"></mat-spinner>
+            Create Model
+          </button>
+          <button mat-button type="button" (click)="goBack()">Cancel</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

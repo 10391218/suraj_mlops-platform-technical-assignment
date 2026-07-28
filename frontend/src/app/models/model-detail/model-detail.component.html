@@ -1,0 +1,101 @@
+<div *ngIf="loading" class="loading">
+  <mat-spinner></mat-spinner>
+  <p>Loading model...</p>
+</div>
+
+<div *ngIf="error && !loading" class="error-container">
+  <mat-card>
+    <mat-card-content>
+      <mat-icon>error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-button (click)="goBack()">Go Back</button>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<div *ngIf="model && !loading" class="model-detail">
+  <div class="header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ model.name }}</h1>
+  </div>
+
+  <mat-card class="info-card">
+    <mat-card-header>
+      <mat-card-title>Model Information</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p><strong>ID:</strong> {{ model.id }}</p>
+      <p><strong>Owner:</strong> {{ model.owner }}</p>
+      <p><strong>Framework:</strong> {{ model.framework }}</p>
+      <p *ngIf="model.description"><strong>Description:</strong> {{ model.description }}</p>
+      <p><strong>Created:</strong> {{ model.created_at | date: 'short' }}</p>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="versions-section">
+    <div class="versions-header">
+      <h2>Versions</h2>
+      <button mat-raised-button color="primary" (click)="toggleVersionForm()">
+        <mat-icon>add</mat-icon>
+        Add Version
+      </button>
+    </div>
+
+    <mat-card *ngIf="showVersionForm" class="form-card">
+      <mat-card-header>
+        <mat-card-title>Create New Version</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="versionForm">
+          <mat-form-field>
+            <mat-label>Version</mat-label>
+            <input matInput formControlName="version" placeholder="e.g., 1.0.0">
+            <mat-error *ngIf="versionForm.get('version')?.hasError('required')">Version is required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Artifact URI</mat-label>
+            <input matInput formControlName="artifact_uri" placeholder="e.g., s3://models/...">
+            <mat-error *ngIf="versionForm.get('artifact_uri')?.hasError('required')">URI is required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Training Data URI</mat-label>
+            <input matInput formControlName="training_data_uri" placeholder="Optional">
+          </mat-form-field>
+
+          <div class="button-group">
+            <button mat-raised-button color="primary" (click)="createVersion()" [disabled]="submitting || versionForm.invalid">
+              <mat-icon *ngIf="!submitting">check</mat-icon>
+              <mat-spinner *ngIf="submitting" diameter="20"></mat-spinner>
+              Create
+            </button>
+            <button mat-button (click)="toggleVersionForm()">Cancel</button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="versions-list" *ngIf="model.versions && model.versions.length > 0; else noVersions">
+      <mat-card *ngFor="let version of model.versions" class="version-card">
+        <mat-card-content>
+          <div class="version-info">
+            <h3>v{{ version.version }}</h3>
+            <mat-chip>{{ version.stage }}</mat-chip>
+            <mat-chip *ngIf="version.approved" color="accent">Approved</mat-chip>
+          </div>
+          <p><strong>Artifact:</strong> {{ version.artifact_uri }}</p>
+          <p *ngIf="version.training_data_uri"><strong>Training Data:</strong> {{ version.training_data_uri }}</p>
+          <p><strong>Created:</strong> {{ version.created_at | date: 'short' }}</p>
+          <button mat-button (click)="approveVersion(version.id)" *ngIf="!version.approved">Approve</button>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <ng-template #noVersions>
+      <p class="empty-message">No versions found. Create one to get started.</p>
+    </ng-template>
+  </div>
+</div>

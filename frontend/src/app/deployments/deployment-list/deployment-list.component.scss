@@ -1,0 +1,46 @@
+.deployments-container {
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    h1 {
+      margin: 0;
+    }
+  }
+
+  table {
+    width: 100%;
+  }
+
+  .loading, .error, .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: #ccc;
+      margin-bottom: 16px;
+    }
+
+    p {
+      margin: 8px 0;
+      color: #666;
+    }
+  }
+
+  .error {
+    color: #d32f2f;
+
+    mat-icon {
+      color: #d32f2f;
+    }
+  }
+}

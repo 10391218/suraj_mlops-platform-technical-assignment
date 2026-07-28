@@ -1,0 +1,108 @@
+<div class="monitoring-dashboard">
+  <h1>Monitoring Dashboard</h1>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+    <p>Loading models...</p>
+  </div>
+
+  <div *ngIf="error && !loading" class="error">
+    <mat-icon>error</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-button (click)="loadModels()">Retry</button>
+  </div>
+
+  <div *ngIf="!loading && models.length === 0 && !error" class="empty">
+    <mat-icon>inbox</mat-icon>
+    <p>No models found</p>
+  </div>
+
+  <div *ngIf="!loading && models.length > 0" class="dashboard-content">
+    <div class="selector">
+      <mat-form-field>
+        <mat-label>Model</mat-label>
+        <mat-select [(value)]="selectedModel" (selectionChange)="selectModel($event.value)">
+          <mat-option *ngFor="let model of models" [value]="model">
+            {{ model.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field *ngIf="selectedModel && selectedModel.versions">
+        <mat-label>Version</mat-label>
+        <mat-select [(value)]="selectedVersion" (selectionChange)="selectVersion($event.value)">
+          <mat-option *ngFor="let version of selectedModel.versions" [value]="version">
+            v{{ version.version }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div *ngIf="loadingMetrics" class="loading-metrics">
+      <mat-spinner diameter="30"></mat-spinner>
+      <p>Loading metrics...</p>
+    </div>
+
+    <div *ngIf="selectedVersion && !loadingMetrics" class="metrics-grid">
+      <mat-card class="metric-card" [ngClass]="'health-' + getMetricHealth(metrics?.latency_ms, 'latency_ms')">
+        <mat-card-header>
+          <mat-card-title>Latency</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-value">{{ formatMetric(metrics?.latency_ms, 'latency_ms') }}</div>
+          <p class="metric-label">Response time</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card" [ngClass]="'health-' + getMetricHealth(metrics?.throughput, 'throughput')">
+        <mat-card-header>
+          <mat-card-title>Throughput</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-value">{{ formatMetric(metrics?.throughput, 'throughput') }}</div>
+          <p class="metric-label">Predictions/minute</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card" [ngClass]="'health-' + getMetricHealth(metrics?.error_rate, 'error_rate')">
+        <mat-card-header>
+          <mat-card-title>Error Rate</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-value">{{ formatMetric(metrics?.error_rate, 'error_rate') }}</div>
+          <p class="metric-label">Errors</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card" [ngClass]="'health-' + getMetricHealth(metrics?.quality_score, 'quality_score')">
+        <mat-card-header>
+          <mat-card-title>Quality Score</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-value">{{ formatMetric(metrics?.quality_score, 'quality_score') }}</div>
+          <p class="metric-label">Model quality</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card" [ngClass]="'health-' + getMetricHealth(metrics?.drift_score, 'drift_score')">
+        <mat-card-header>
+          <mat-card-title>Drift Score</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-value">{{ formatMetric(metrics?.drift_score, 'drift_score') }}</div>
+          <p class="metric-label">Data drift</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card" [ngClass]="'health-' + getMetricHealth(metrics?.availability, 'availability')">
+        <mat-card-header>
+          <mat-card-title>Availability</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="metric-value">{{ formatMetric(metrics?.availability, 'availability') }}</div>
+          <p class="metric-label">Uptime</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

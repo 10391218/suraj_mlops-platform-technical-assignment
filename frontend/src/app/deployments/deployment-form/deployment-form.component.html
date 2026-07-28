@@ -1,0 +1,61 @@
+<div class="deployment-form">
+  <div class="header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>Create New Deployment</h1>
+  </div>
+
+  <mat-card>
+    <mat-card-content>
+      <div *ngIf="error" class="error-banner">
+        <mat-icon>error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field>
+          <mat-label>Model</mat-label>
+          <mat-select formControlName="model_id">
+            <mat-optgroup label="Available Models">
+              <mat-option *ngFor="let model of models" [value]="model.id">
+                {{ model.name }}
+              </mat-option>
+            </mat-optgroup>
+          </mat-select>
+          <mat-error *ngIf="form.get('model_id')?.hasError('required')">Model is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field [disabled]="!form.get('model_id')?.value || loadingVersions">
+          <mat-label>Version</mat-label>
+          <mat-select formControlName="version">
+            <mat-optgroup label="Approved Versions">
+              <mat-option *ngFor="let version of versions" [value]="version.version">
+                v{{ version.version }} ({{ version.stage }})
+              </mat-option>
+            </mat-optgroup>
+          </mat-select>
+          <mat-error *ngIf="form.get('version')?.hasError('required')">Version is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Environment</mat-label>
+          <mat-select formControlName="environment">
+            <mat-option *ngFor="let env of environments" [value]="env">
+              {{ env }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="button-group">
+          <button mat-raised-button color="primary" type="submit" [disabled]="submitting || form.invalid">
+            <mat-icon *ngIf="!submitting">check</mat-icon>
+            <mat-spinner *ngIf="submitting" diameter="20"></mat-spinner>
+            Create Deployment
+          </button>
+          <button mat-button type="button" (click)="goBack()">Cancel</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

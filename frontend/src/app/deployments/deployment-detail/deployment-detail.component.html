@@ -1,0 +1,78 @@
+<div *ngIf="loading" class="loading">
+  <mat-spinner></mat-spinner>
+  <p>Loading deployment...</p>
+</div>
+
+<div *ngIf="error && !loading" class="error-container">
+  <mat-card>
+    <mat-card-content>
+      <mat-icon>error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-button (click)="goBack()">Go Back</button>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<div *ngIf="deployment && !loading" class="deployment-detail">
+  <div class="header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>Deployment {{ deployment.id }}</h1>
+  </div>
+
+  <div class="info-row">
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>Deployment Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p><strong>Deployment ID:</strong> {{ deployment.id }}</p>
+        <p><strong>Model ID:</strong> {{ deployment.model_id }}</p>
+        <p><strong>Environment:</strong> {{ deployment.environment }}</p>
+        <p>
+          <strong>Status:</strong>
+          <mat-chip [color]="getStatusColor()" selected>{{ deployment.status }}</mat-chip>
+        </p>
+        <p><strong>Retry Count:</strong> {{ deployment.retry_count }}/3</p>
+        <p><strong>Requested At:</strong> {{ deployment.requested_at | date: 'short' }}</p>
+        <p *ngIf="deployment.started_at"><strong>Started At:</strong> {{ deployment.started_at | date: 'short' }}</p>
+        <p *ngIf="deployment.completed_at"><strong>Completed At:</strong> {{ deployment.completed_at | date: 'short' }}</p>
+        <p *ngIf="deployment.error_message" class="error-message">
+          <strong>Error:</strong> {{ deployment.error_message }}
+        </p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="actions-card">
+      <mat-card-header>
+        <mat-card-title>Actions</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <button mat-raised-button (click)="simulate()" [disabled]="actionsLoading">
+          <mat-icon *ngIf="!actionsLoading">play_arrow</mat-icon>
+          <mat-spinner *ngIf="actionsLoading" diameter="20"></mat-spinner>
+          Simulate Success
+        </button>
+
+        <button mat-raised-button (click)="simulateFail()" [disabled]="actionsLoading">
+          <mat-icon *ngIf="!actionsLoading">error</mat-icon>
+          <mat-spinner *ngIf="actionsLoading" diameter="20"></mat-spinner>
+          Simulate Failure
+        </button>
+
+        <button mat-raised-button (click)="retry()" [disabled]="!canRetry() || actionsLoading">
+          <mat-icon *ngIf="!actionsLoading">refresh</mat-icon>
+          <mat-spinner *ngIf="actionsLoading" diameter="20"></mat-spinner>
+          Retry
+        </button>
+
+        <button mat-raised-button color="warn" (click)="rollback()" [disabled]="!canRollback() || actionsLoading">
+          <mat-icon *ngIf="!actionsLoading">undo</mat-icon>
+          <mat-spinner *ngIf="actionsLoading" diameter="20"></mat-spinner>
+          Rollback
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

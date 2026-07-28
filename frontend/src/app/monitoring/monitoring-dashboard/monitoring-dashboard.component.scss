@@ -1,0 +1,118 @@
+.monitoring-dashboard {
+  h1 {
+    margin-bottom: 24px;
+  }
+
+  .selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+
+    mat-form-field {
+      width: 100%;
+    }
+  }
+
+  .loading, .loading-metrics, .error, .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+    min-height: 300px;
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: #ccc;
+      margin-bottom: 16px;
+    }
+
+    p {
+      margin: 8px 0;
+      color: #666;
+    }
+
+    mat-spinner {
+      margin-bottom: 16px;
+    }
+  }
+
+  .error {
+    color: #d32f2f;
+
+    mat-icon {
+      color: #d32f2f;
+    }
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+      }
+
+      &.health-healthy::before {
+        background-color: #4caf50;
+      }
+
+      &.health-warning::before {
+        background-color: #ff9800;
+      }
+
+      &.health-error::before {
+        background-color: #d32f2f;
+      }
+
+      &.health-unknown::before {
+        background-color: #9e9e9e;
+      }
+
+      mat-card-header {
+        margin-bottom: 16px;
+      }
+
+      mat-card-content {
+        text-align: center;
+
+        .metric-value {
+          font-size: 32px;
+          font-weight: bold;
+          margin: 16px 0;
+          color: #1976d2;
+        }
+
+        .metric-label {
+          color: #666;
+          margin: 0;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .selector {
+      grid-template-columns: 1fr;
+    }
+
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
